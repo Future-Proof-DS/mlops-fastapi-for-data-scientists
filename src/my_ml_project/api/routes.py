@@ -1,30 +1,25 @@
-"""The FastAPI service that serves our churn model.
+"""The HTTP endpoints for our churn service.
 
-Run it with:
-
-    uv run fastapi dev src/my_ml_project/api.py
-
-Then open http://localhost:8000/docs to try it out.
+Routes stay thin: they read the request, call the model, and shape the
+response. Anything that isn't an HTTP concern belongs outside this file.
 """
 
 import logging
 from pathlib import Path
 
 import joblib
-from fastapi import FastAPI
+from fastapi import APIRouter
 
-from my_ml_project.schemas import PredictionRequest, PredictionResponse
+from my_ml_project.api.schemas import PredictionRequest, PredictionResponse
 
-# Configure logging once, here, so every prediction shows up in your terminal.
-logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Churn Prediction Service")
+router = APIRouter()
 
 # Load the model ONCE at import time, not on every request. Loading from disk
 # is slow, so we pay that cost a single time when the server starts up.
-# parents[2] walks up from src/my_ml_project/api.py to the project root.
-MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / "churn_model.pkl"
+# parents[3] walks up from src/my_ml_project/api/routes.py to the project root.
+MODEL_PATH = Path(__file__).resolve().parents[3] / "models" / "churn_model.pkl"
 model = joblib.load(MODEL_PATH)
 
 
@@ -37,7 +32,7 @@ def to_risk_band(probability: float) -> str:
     return "high"
 
 
-@app.post("/predict", response_model=PredictionResponse)
+@router.post("/predict", response_model=PredictionResponse)
 def predict(request: PredictionRequest) -> PredictionResponse:
     """Predict churn probability for a single customer."""
     # The model expects features in the same order they were trained on.
@@ -64,5 +59,8 @@ def predict(request: PredictionRequest) -> PredictionResponse:
 #   - Respond to GET requests at /health
 #   - Return a JSON response like {"status": "ok"}
 # This is what infrastructure tools use to know your service is alive.
+#
+# Note: use @router.get(...) here, not @app.get(...) — this file collects
+# routes onto the router, and main.py attaches them to the app.
 #
 # See the README for hints if you get stuck.

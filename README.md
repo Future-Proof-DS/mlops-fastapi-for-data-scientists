@@ -14,6 +14,17 @@ it, run a working FastAPI service in a couple of commands, make a real
 prediction, and then fill in a small TODO so the ideas stick. No prior FastAPI
 experience needed. If you can train a model and write a function, you're ready.
 
+The HTTP layer lives in its own package, so everything that knows about FastAPI
+sits in one place:
+
+```text
+src/my_ml_project/
+└── api/
+    ├── main.py       # creates the app, attaches the routes
+    ├── routes.py     # the endpoints (your TODO is in here)
+    └── schemas.py    # Pydantic request/response models
+```
+
 ## 2. Quick start
 
 This project uses [uv](https://docs.astral.sh/uv/), the same tool as
@@ -43,7 +54,7 @@ reuse the same environment, so they start instantly.
 ### Step 2: Start the server (leave this running)
 
 ```bash
-uv run fastapi dev src/my_ml_project/api.py
+uv run fastapi dev src/my_ml_project/api/main.py
 ```
 
 *You should see:* `Uvicorn running on http://127.0.0.1:8000`. (The `fastapi`
@@ -80,7 +91,7 @@ Your job is to get hands-on with the running service:
    FastAPI builds this interactive page for free from your Pydantic models.
    Expand the `/predict` endpoint, click **Try it out**, and send a request
    right from the browser.
-4. **Implement the `/health` endpoint.** Open `src/my_ml_project/api.py` and find
+4. **Implement the `/health` endpoint.** Open `src/my_ml_project/api/routes.py` and find
    the `TODO` near the bottom. Add a simple health check endpoint.
 5. **Verify it works.** With the server running, visit
    [http://localhost:8000/health](http://localhost:8000/health) in your browser.
@@ -91,13 +102,14 @@ Your job is to get hands-on with the running service:
 <details>
 <summary>Stuck on the <code>/health</code> endpoint? Click here.</summary>
 
-- Use `@app.get("/health")`, since it's a **GET** request, not a `@app.post`.
+- Use `@router.get("/health")`, since it's a **GET** request, not a `@router.post`.
+  (This file collects routes on the `router`; `main.py` attaches them to the app.)
 - The function can just return a plain dictionary; FastAPI converts it to JSON
   for you.
 - It's three lines of code total. Something like:
 
   ```python
-  @app.get("/health")
+  @router.get("/health")
   def health():
       return {"status": "ok"}
   ```

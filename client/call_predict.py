@@ -2,7 +2,7 @@
 
 Make sure the server is running first (in another terminal):
 
-    uv run fastapi dev src/my_ml_project/api.py
+    uv run fastapi dev src/my_ml_project/api/main.py
 
 Then run this script:
 
