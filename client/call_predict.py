@@ -2,7 +2,7 @@
 
 Make sure the server is running first (in another terminal):
 
-    uvicorn my_ml_project.api:app --reload
+    uv run fastapi dev src/my_ml_project/api.py
 
 Then run this script:
 

@@ -4,8 +4,9 @@ version = "0.1.0"
 description = "Serve a churn model with FastAPI. Companion to Part 2 of the MLOps for Data Scientists course."
 requires-python = ">=3.10"
 dependencies = [
-    "fastapi",
-    "uvicorn",
+    # The "standard" extra brings the uvicorn server and the `fastapi` CLI
+    # along with the framework. Plain "fastapi" is the framework alone.
+    "fastapi[standard]",
     "scikit-learn",
     "pandas",
     "joblib",
@@ -19,6 +20,6 @@ build-backend = "hatchling.build"
 
 # The "src layout": the package lives under src/, so it must be
 # installed to import it (uv does this for you on `uv sync`/`uv run`). That's
-# what makes `uvicorn my_ml_project.api:app` work from anywhere.
+# what makes `from my_ml_project.schemas import ...` resolve from anywhere.
 [tool.hatch.build.targets.wheel]
 packages = ["src/my_ml_project"]

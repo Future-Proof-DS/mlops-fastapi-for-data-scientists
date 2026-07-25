@@ -2,7 +2,7 @@
 
 Run it with:
 
-    uvicorn my_ml_project.api:app --reload
+    uv run fastapi dev src/my_ml_project/api.py
 
 Then open http://localhost:8000/docs to try it out.
 """

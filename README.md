@@ -43,10 +43,13 @@ reuse the same environment, so they start instantly.
 ### Step 2: Start the server (leave this running)
 
 ```bash
-uv run uvicorn my_ml_project.api:app --reload
+uv run fastapi dev src/my_ml_project/api.py
 ```
 
-*You should see:* `Uvicorn running on http://127.0.0.1:8000`. Notice the terminal
+*You should see:* `Uvicorn running on http://127.0.0.1:8000`. (The `fastapi`
+command starts uvicorn for you, which is why uvicorn is what announces itself.
+`fastapi dev` is the development mode, with auto-reload on; `fastapi run` is the
+production one.) Notice the terminal
 **doesn't come back to a prompt**. The server is running and holding it. That's
 expected. Leave it be; you'll watch log lines appear here as requests come in.
 (To stop it later, press `Ctrl+C`.)
